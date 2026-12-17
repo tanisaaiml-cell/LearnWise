@@ -1,0 +1,12 @@
+import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';import {tutor} from '../worker/tutor.mjs';
+const c=vm.createContext({state:{},coachAI:{available:'unavailable'},document:{addEventListener(){}},esc:String,head:()=>'',view:'tutor',render(){},$:()=>null});const run=s=>vm.runInContext(s,c);
+for(const f of ['v3-data','v3','answers'])run(fs.readFileSync('dist/'+f+'.js','utf8'));
+assert.match(run('tutorHTML()'),/Answer settings/);
+await run('tutorAsk("i want a topic of datastructure tree")');assert.match(run('tutorThread[1].text'),/binary tree/);assert.equal(run('currentLesson().title'),'Memory management');
+c.LanguageModel={create:async()=>({prompt:async p=>p.includes('traversal')?'model reply':'',destroy(){}})};run("coachAI.available='available'");await run('tutorAsk("show traversal")');assert.equal(run('tutorThread.at(-1).text'),'model reply');
+const req=(id='me')=>new Request('https://learn.test/api/tutor',{method:'POST',headers:{origin:'https://learn.test','content-type':'application/json','oai-authenticated-user-id':id},body:JSON.stringify({key:'fake-test-value-123',prompt:'Explain trees'})});
+assert.equal((await tutor(req(''))).status,401);
+global.fetch=async url=>Response.json(url.includes('pageSize')?{models:[{name:'models/gemini-2.5-flash',supportedGenerationMethods:['generateContent']}]}:{candidates:[{content:{parts:[{text:'test response'}]}}]});
+assert.deepEqual(await (await tutor(req())).json(),{answer:'test response'});
+global.fetch=async()=>new Response('',{status:429});assert.match((await (await tutor(req())).json()).error,/quota/);
+console.log('Screenshot question, model mocks, auth and quota passed');

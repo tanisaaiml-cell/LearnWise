@@ -1,0 +1,20 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const events={},state={tasks:[],subjects:[]};
+const ctx=vm.createContext({state,document:{addEventListener:(k,f)=>(events[k]??=[]).push(f)},today:()=>'2026-12-17',isoDay:d=>d.toISOString().slice(0,10),getProfile:()=>({block:25}),uid:()=>String(state.tasks.length),fmt:String,esc:String,render(){},toast(){},save(){},navigate(){}});
+const run=s=>vm.runInContext(s,ctx);
+for(const f of ['v3-data','v3','v4'])run(fs.readFileSync('dist/'+f+'.js','utf8'));
+const click=dataset=>events.click.forEach(fn=>fn({target:{closest:()=>({dataset})}}));
+assert.equal(run('reviewRows().length'),7);
+click({lquiz:'os-memory'});
+for(const i of [1,1,2,2]){click({lanswer:String(i)});click({lqnext:''})}
+assert.equal(state.learningAttempts[0].missed.length,2);
+assert.match(run('revisionHTML()'),/2 missed/);
+assert.equal(run('reviewRows().find(r=>r.last).due'),'2026-12-18');
+state.learningAttempts.push({id:'os-process',date:'2026-12-17',score:3,total:3});
+state.exams.push({subject:'Operating Systems',date:'2026-12-20'});
+assert.equal(run('reviewRows().find(r=>r.score===100).due'),'2026-12-19');
+run("examFilter='Operating Systems'");assert.match(run('revisionHTML()'),/50%/);
+click({planOne:'os-process'});click({planOne:'os-process'});assert.equal(state.tasks.length,1);
+assert.equal(state.tasks[0].date,'2026-12-19');
+click({reviewed:'ml-tree'});assert.equal(run('reviewRows().find(r=>r.l.id==="ml-tree").due'),'2026-12-19');
+console.log('Revision tests passed');

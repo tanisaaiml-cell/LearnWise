@@ -1,0 +1,12 @@
+# Connecting a Supabase project
+Use a dedicated development project. The ZIP has no credentials. The demo works before you connect.
+
+1. Run supabase/migrations/202612170001_learnwise.sql once in the project's SQL Editor. It creates two new tables and a quota function. Owner-only row policies separate each user's academic backup. The counter permits 20 attempted requests per user per UTC day. This is not a global spending cap.
+2. In dist/config.js set url to your https://PROJECTREF.supabase.co origin and publishableKey to your project's publishable key. Leave secret keys out of dist. The sample expects the default Supabase domain.
+3. Enable email/password authentication. Configure your Auth site URL for the demo origin http://127.0.0.1:4173 or your deployed origin. Confirm signup emails if enabled.
+4. In Supabase Edge Function secrets define GEMINI_API_KEY, GEMINI_MODEL (an available Gemini Flash model supporting generateContent), and LEARNWISE_ORIGINS (comma-separated exact origins, e.g. http://127.0.0.1:4173,https://learnwise-study-studio.thrivingbride8.chatgpt.site). Never put a service role key into the frontend. The function expects the platform-provided SUPABASE_URL and SUPABASE_ANON_KEY.
+5. From this extracted folder with Supabase CLI installed, run supabase login and then supabase functions deploy study-agent --project-ref PROJECTREF. The function explicitly verifies each bearer token via Auth /user before checking the database quota. Keep this validation if editing the gateway configuration.
+6. Restart node start.mjs after changing config. Open Study agent and create an account. Sign in, create a plan and check the source label. Save a planner backup, check the revision, and restore it only onto a test profile. Try a second account in a separate browser profile to verify isolation. The Supabase session is held in memory. Reload or expired sessions require a new sign-in.
+7. For the private hosted version, the same public config must be included in a new build and deployed. Running locally does not change the hosted app.
+
+The backup is manual. It covers profile, tasks, subjects and study time. It excludes notes, chats, mood entries, quiz data and the current team session. Sign-out does not erase local work. Gemini receives the goal and duration or the tutor question, recent messages and lesson title. Keep registrations restricted during evaluation. Check model quotas, allowed origins and email confirmation before inviting students.

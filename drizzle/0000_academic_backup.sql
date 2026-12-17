@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS academic_backup (
+ user_id TEXT PRIMARY KEY NOT NULL,
+ payload TEXT NOT NULL,
+ revision INTEGER NOT NULL DEFAULT 1,
+ updated TEXT NOT NULL
+);

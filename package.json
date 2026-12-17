@@ -1,0 +1,1 @@
+{"name":"learnwise-study-studio","version":"7.0.0","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"start":"node start.mjs","test":"node scripts/test-v7.mjs && node scripts/test-v6.mjs && node scripts/test-answers.mjs && node scripts/test-api.mjs && node scripts/test-learning.mjs && node scripts/test-revision.mjs && node scripts/test-team.mjs"}}

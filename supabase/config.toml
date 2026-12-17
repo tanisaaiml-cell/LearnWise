@@ -1,0 +1,4 @@
+project_id = "learnwise"
+[functions.study-agent]
+# JWT is validated with Auth /user before any Gemini call.
+verify_jwt = false
